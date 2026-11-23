@@ -46,11 +46,12 @@ in this case i am using EC2 instance
 * First i will create one ec2 instance.
 * second we will crete a A records in Hosted zone for our ec2.
 * in A records we have lot of policies
-  1.simple route
-  2.weighted
-  3.latency
-  4. failover
-  and some more...
+  
+          1.simple route
+          2.weighted
+          3.latency
+          4. failover
+          and some more...
 * we are using *simple_routeing* hear
 * then click on "Define simple route"
 * Record_Name: leave it blank it is for subdomines we are doing hear for main domine
