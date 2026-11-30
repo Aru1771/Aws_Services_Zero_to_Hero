@@ -25,7 +25,7 @@ Aws Load Balancing:
 
 * Now we can see about the Layers in the OSI module.
 
-Layer 7 – Application: "Layer 7 is the Application Layer, where application protocols such as HTTP, HTTPS, DNS and FTP enable communication between client applications and servers."
+Layer 7 – Application: "Layer 7 is the Application Layer, where application protocols such as HTTP, HTTPS, DNS and FTP(File Transfer Protocol ) enable communication between client applications and servers."
      
       Eg: When you enter a website URL in your browser, your browser uses an application-layer protocol such as HTTP or HTTPS to communicate with the web server.
   
