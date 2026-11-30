@@ -76,6 +76,9 @@ Layer 4 – Transport: Transport Layer is responsible for end-to-end data delive
       4. Data is divided into segments and transmitted.
       5. TCP handles acknowledgements, retransmission and correct ordering.
       6. The destination HTTPS service typically listens on port 443.
+
+
+      
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/5a17944b-62cd-4141-9379-5bd8438009bb" />
 
 <img width="735" height="390" alt="image" src="https://github.com/user-attachments/assets/be117fd9-0032-411b-a726-f07b5c8d41a1" />
