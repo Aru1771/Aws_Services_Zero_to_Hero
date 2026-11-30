@@ -16,6 +16,7 @@ Aws Load Balancing:
 
 2. What is OSI models and it's 7 layers ?
 
+       OSI (Open Systems Interconnection) model is a seven-layer conceptual framework that standardizes how data travels across a computer network.
        This OSI model tells about how our request travil from client to server. in b/w the client and the server we have total 7 layers.
 
        Diff LB act's at diff layers
