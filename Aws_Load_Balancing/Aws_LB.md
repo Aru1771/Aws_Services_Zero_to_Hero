@@ -83,9 +83,9 @@ Layer 4 – Transport: Transport Layer is responsible for end-to-end data delive
 
 <img width="735" height="390" alt="image" src="https://github.com/user-attachments/assets/be117fd9-0032-411b-a726-f07b5c8d41a1" />
 
-Layer 3 – Network: Network Layer is responsible for logical IP addressing and routing packets from the source network to the destination network.
-Layer 2 – Data Link: Data Link Layer is responsible for transferring data between devices within the same local network using MAC addresses and Ethernet frames. 
-Layer 1 – Physical: Transmits raw bits through physical media such as cables, radio signals and fibre.
+* Layer 3 – Network: Network Layer is responsible for logical IP addressing and routing packets from the source network to the destination network.
+* Layer 2 – Data Link: Data Link Layer is responsible for transferring data between devices within the same local network using MAC addresses and Ethernet frames. 
+* Layer 1 – Physical: Transmits raw bits through physical media such as cables, radio signals and fibre.
 
 
 Now we can Talk About The Load Balancing:
