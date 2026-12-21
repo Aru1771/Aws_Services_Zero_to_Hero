@@ -1,4 +1,4 @@
-<img width="972" height="522" alt="image" src="https://github.com/user-attachments/assets/59bf8094-1446-48fe-82c2-b7474ade084a" />AWS Lambda – DevOps learning roadmap:
+AWS Lambda – DevOps learning roadmap:
 --------------------------------------
 
 * AWS Lambda is a serverless compute service. You upload your code, configure its runtime and permissions, and AWS runs it when an event triggers it.
@@ -24,7 +24,7 @@ Important: Never depend on an execution environment retaining application state 
 <img width="806" height="190" alt="image" src="https://github.com/user-attachments/assets/7efe716e-c0d7-44ea-b565-68d7587f92d9" />
 
 
-What is concurrency?
+#What is concurrency?
 
 * Concurrency means the number of Lambda function executions running at the same time.
 * Lambda can create multiple execution environments to process requests concurrently.
@@ -33,7 +33,7 @@ How to calculate concurrency?
 
 <img width="972" height="522" alt="image" src="https://github.com/user-attachments/assets/d5456689-1e66-4971-8a14-df1aa773337f" />
 
-
+<img width="972" height="522" alt="image" src="https://github.com/user-attachments/assets/59bf8094-1446-48fe-82c2-b7474ade084a" />
 <img width="808" height="343" alt="image" src="https://github.com/user-attachments/assets/4617a100-9c08-4e8e-916f-af3da5695b80" />
 
 
@@ -73,5 +73,45 @@ The quota is Regional. Increasing it in one Region does not automatically increa
 
 For example, with 1,000 concurrency, the associated limit is generally 10,000 requests per second. 
 
+#AWS Lambda Reserved Concurrency
 
+* Reserved concurrency protects a Lambda function from being starved of capacity by other functions and sets a maximum limit on its concurrent executions.
 
+* Reserved concurrency does two things:
+
+1. Guarantees the function access to its reserved concurrency capacity, subject to the account quota and applicable limits.
+2. Prevents that function from scaling above its configured reserved concurrency.
+
+Important: Reserved concurrency does not create a queue. It limits concurrency. Whether failed or throttled requests are retried depends on the invocation source.
+
+For example:
+
+    - Synchronous API Gateway invocation: caller receives a throttling/error response and may need to retry.
+    - Asynchronous invocation: Lambda has its own retry and event handling behavior.
+    - SQS event source mapping: messages remain in SQS and can be retried according to the event source mapping behavior.
+
+3. Configure reserved concurrency using AWS Console
+Follow these steps:
+
+        1. Open AWS Console → Lambda.
+        2. Select your Lambda function.
+        3. Open Configuration.
+        4. Select Concurrency.
+        5. Click Edit.
+        6. Select Reserve concurrency.
+        7. Enter 400.
+        8. Save.
+<img width="1240" height="657" alt="image" src="https://github.com/user-attachments/assets/829d676c-ed2b-4f3e-bed6-eb31ff8b754a" />
+
+4. Configure using AWS CLI
+
+* Set reserved concurrency to 400:
+
+        aws lambda put-function-concurrency \
+          --function-name payment-lambda \
+          --reserved-concurrent-executions 400
+
+In terrafrom how we can add resurved_concurrency ?
+
+* To Add: reserved_concurrent_executions = 400
+* To Remove: reserved_concurrent_executions = -1
