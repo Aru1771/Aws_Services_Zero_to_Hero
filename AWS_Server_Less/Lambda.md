@@ -115,3 +115,13 @@ In terrafrom how we can add resurved_concurrency ?
 
 * To Add: reserved_concurrent_executions = 400
 * To Remove: reserved_concurrent_executions = -1
+
+AWS Lambda Provisioned Concurrency
+
+* Provisioned concurrency keeps a specified number of Lambda execution environments initialized and ready to handle requests. Its main purpose is to reduce cold-start latency.
+
+<img width="785" height="475" alt="image" src="https://github.com/user-attachments/assets/5c06542b-4342-4f22-b23f-7adc1b980316" />
+
+<img width="958" height="807" alt="image" src="https://github.com/user-attachments/assets/52a858e1-79ba-4621-af5d-5a61c159e512" />
+
+<img width="1003" height="797" alt="image" src="https://github.com/user-attachments/assets/27d9da37-c24a-4a89-bb9f-24a56f373503" />
