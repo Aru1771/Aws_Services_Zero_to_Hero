@@ -128,3 +128,6 @@ AWS Lambda Provisioned Concurrency
 
 <img width="767" height="316" alt="image" src="https://github.com/user-attachments/assets/904228a5-a767-4b8d-8783-25f2bd912fb2" />
 
+Remember this sentence for interviews:
+
+" $LATEST is the mutable development version, published versions provide immutable releases, aliases provide stable names that point to versions, and provisioned concurrency pre-initializes execution environments for a published version or alias."
