@@ -131,3 +131,146 @@ AWS Lambda Provisioned Concurrency
 Remember this sentence for interviews:
 
 " $LATEST is the mutable development version, published versions provide immutable releases, aliases provide stable names that point to versions, and provisioned concurrency pre-initializes execution environments for a published version or alias."
+
+
+Topic 6: Lambda with SQS, API Gateway and EventBridge:
+------------------------------------------------------
+
+1. Lambda with SQS
+
+* Key point: SQS does not directly push messages to Lambda. Lambda uses an event source mapping to poll the SQS queue.
+
+<img width="1000" height="420" alt="image" src="https://github.com/user-attachments/assets/2c2c7679-c46f-4ebe-97be-3775e804840b" />
+
+How it works
+
+    1. An application sends messages to an SQS queue.
+    2. Lambda's event source mapping polls the queue.
+    3. It receives a batch of messages.
+    4. Lambda executes your handler with that batch.
+    5. If processing succeeds, messages are deleted from the queue.
+    6. If processing fails, messages can become visible again after the visibility timeout and be retried.
+
+Example: Order processing
+
+* Imagine an e-commerce application receives 1,000 orders.
+
+* Instead of invoking Lambda directly for every order:
+
+        Application
+            |
+            v
+        SQS Queue
+            |
+            v
+        Lambda polls messages
+            |
+            v
+        Process order batch
+            |
+            v
+        Save results to database
+
+
+Why use SQS?
+
+    - Buffers messages during traffic spikes.
+    - Decouples the application from Lambda.
+    - Supports retries when processing fails.
+    - Helps control how quickly Lambda processes messages.
+
+<img width="922" height="426" alt="image" src="https://github.com/user-attachments/assets/44282284-fcb0-4675-98cf-a09c62dd3c87" />
+
+
+* An SQS batch contains 10 messages. Lambda successfully processes 9 messages, but 1 message fails.
+
+What happens?
+
+Without partial batch failure reporting:
+
+    1. Lambda receives 10 messages.
+    2. It processes 9 successfully.
+    3. One message fails.
+    4. The batch is considered failed.
+    5. After the visibility timeout, the messages can become visible again for retry.
+
+Production solution: Enable **ReportBatchItemFailures** in the SQS event source mapping. Lambda can then report only the failed message, allowing successful messages to be deleted.
+
+Remember:
+
+    - Default batch failure: the whole batch can be retried.
+    - Partial batch failure reporting: only failed messages are retried.
+
+2. Lambda with API Gateway
+
+* Key point: API Gateway invokes Lambda synchronously and waits for its response.
+
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/6fcff087-3adf-419b-ad47-2255febfcba6" />
+
+How it works
+
+        Client / Browser
+               |
+               v
+        API Gateway
+               |
+               v
+        Lambda Function
+               |
+               v
+        Database
+               |
+               v
+        Lambda response
+               |
+               v
+        API Gateway
+               |
+               v
+        Client receives HTTP response
+
+Example: Payment API
+
+A customer clicks Pay Now.
+
+    1. Client sends an HTTP POST request.
+    2. API Gateway receives the request.
+    3. API Gateway invokes the payment Lambda.
+    4. Lambda validates the payment and processes it.
+    5. Lambda returns a response.
+    6. API Gateway sends the HTTP response to the client.
+
+Production consideration: If Lambda reaches its concurrency limit, API Gateway can return an HTTP 429 throttling response. The client should have an appropriate retry strategy.
+
+3. Lambda with EventBridge
+
+* Key point: EventBridge routes events to Lambda based on rules. Lambda is invoked asynchronously.
+
+<img width="1461" height="621" alt="image" src="https://github.com/user-attachments/assets/3fa02022-558c-459f-a505-f662d78a513b" />
+
+Example: Daily report generation
+
+    EventBridge Scheduler
+            |
+            v
+    EventBridge Rule
+            |
+            v
+    Lambda Function
+            |
+            v
+    Generate daily report
+            |
+            v
+    Upload report to S3
+
+
+Other examples:
+
+    - Trigger Lambda when an EC2 instance changes state.
+    - Run a scheduled cleanup job.
+    - Process events from other AWS services.
+    - Start a notification workflow when an order is created.
+
+<img width="973" height="350" alt="image" src="https://github.com/user-attachments/assets/c1e9307c-42ea-4a1a-b7db-eba6f33c8d64" />
+
