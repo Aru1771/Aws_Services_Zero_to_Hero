@@ -1,4 +1,4 @@
-<img width="1001" height="845" alt="image" src="https://github.com/user-attachments/assets/49989431-9ece-491f-a6cb-3410862fdbdb" />AWS Lambda – DevOps learning roadmap:
+AWS Lambda – DevOps learning roadmap:
 --------------------------------------
 
 * AWS Lambda is a serverless compute service. You upload your code, configure its runtime and permissions, and AWS runs it when an event triggers it.
