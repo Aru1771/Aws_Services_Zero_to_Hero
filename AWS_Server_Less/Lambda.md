@@ -1,4 +1,4 @@
-AWS Lambda – DevOps learning roadmap:
+<img width="1001" height="845" alt="image" src="https://github.com/user-attachments/assets/49989431-9ece-491f-a6cb-3410862fdbdb" />AWS Lambda – DevOps learning roadmap:
 --------------------------------------
 
 * AWS Lambda is a serverless compute service. You upload your code, configure its runtime and permissions, and AWS runs it when an event triggers it.
@@ -322,4 +322,108 @@ Create sqs.tf:
 
 * AWS recommends setting the SQS visibility timeout to at least 6 times the Lambda function timeout when using an SQS event source mapping.
 
+<img width="1001" height="845" alt="image" src="https://github.com/user-attachments/assets/2f41b64e-c607-45a9-98bf-02ef2efcda0b" />
+
+2. Understand the SQS event structure
+
+* When SQS invokes Lambda, it sends a batch of messages inside event["Records"].
+
+Example:
+
+    {
+      "Records": [
+        {
+          "messageId": "msg-101",
+          "body": "{\"order_id\":\"ORD101\",\"amount\":1500}"
+        },
+        {
+          "messageId": "msg-102",
+          "body": "{\"order_id\":\"ORD102\",\"amount\":2500}"
+        }
+      ]
+    }
+
+
+Important:
+
+    - event["Records"] contains the batch.
+    - record["messageId"] identifies a message.
+    - record["body"] contains the actual message as a string.
+    - json.loads() converts the JSON string into a Python dictionary.
    
+
+3. Important production issue
+
+* Our current code uses raise when one message fails.
+* That means the entire batch can fail, causing successfully processed messages to be retried too.
+* Later we'll improve this using partial batch failure reporting.
+
+<img width="962" height="711" alt="image" src="https://github.com/user-attachments/assets/94708328-5334-4be0-ba21-003382691233" />
+
+<img width="995" height="573" alt="image" src="https://github.com/user-attachments/assets/9a446f7f-00ae-4b0a-b3de-a2e08ae0e4f8" />
+
+<img width="906" height="568" alt="image" src="https://github.com/user-attachments/assets/2e62bf55-85a5-499a-8584-15595a438bf1" />
+
+Example:
+
+        import json
+        
+        def lambda_handler(event, context):
+        
+            batch_item_failures = []
+        
+            for record in event["Records"]:
+        
+                try:
+                    order = json.loads(record["body"])
+        
+                    order_id = order["order_id"]
+        
+                    print(f"Processing {order_id}")
+        
+                    # Process order here
+        
+                except Exception as error:
+        
+                    print(f"Failed: {error}")
+        
+                    batch_item_failures.append({
+                        "itemIdentifier": record["messageId"]
+                    })
+        
+            return {
+                "batchItemFailures": batch_item_failures
+            }
+
+
+Now Lambda reports only the failed messages for retry. Successfully processed messages can be deleted.
+
+
+Add this IAM policy:
+
+    resource "aws_iam_role_policy" "lambda_sqs_policy" {
+      name = "lambda-sqs-access"
+      role = aws_iam_role.lambda_role.id
+    
+      policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect = "Allow"
+          Action = [
+            "sqs:ReceiveMessage",
+            "sqs:DeleteMessage",
+            "sqs:GetQueueAttributes"
+          ]
+          Resource = aws_sqs_queue.orders.arn
+        }]
+      })
+    }
+
+Add this dependency to the event source mapping:
+
+    depends_on = [
+      aws_iam_role_policy.lambda_sqs_policy
+    ]
+
+
+This ensures the polling permissions are created before the event source mapping.
