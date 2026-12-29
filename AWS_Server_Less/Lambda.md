@@ -274,3 +274,52 @@ Other examples:
 
 <img width="973" height="350" alt="image" src="https://github.com/user-attachments/assets/c1e9307c-42ea-4a1a-b7db-eba6f33c8d64" />
 
+
+
+Project: Build an order-processing system using SQS and Lambda:
+----------------------------------------------------------------
+
+<img width="614" height="325" alt="image" src="https://github.com/user-attachments/assets/f0730dfc-b8d4-4d26-b328-a3740272b6b1" />
+
+Request flow
+
+    1. An application sends an order message to SQS.
+    2. SQS stores the message.
+    3. Lambda event source mapping polls SQS.
+    4. Lambda receives a batch of messages.
+    5. Lambda processes the orders.
+    6. Successful messages are deleted.
+    7. Failed messages are retried.
+    8. Messages exceeding the configured receive limit move to the DLQ.
+
+<img width="1011" height="337" alt="image" src="https://github.com/user-attachments/assets/7c5287ba-9057-4be2-9294-6ac0ad3e4e7b" />
+
+Terraform configuration
+
+Create sqs.tf:
+
+    resource "aws_sqs_queue" "orders_dlq" {
+      name                      = "orders-dlq"
+      message_retention_seconds = 1209600
+    }
+    
+    resource "aws_sqs_queue" "orders" {
+      name = "orders-queue"
+    
+      # Lambda timeout = 30 seconds
+      # Visibility timeout = 6 × Lambda timeout
+      visibility_timeout_seconds = 180
+    
+      message_retention_seconds = 345600
+    
+      redrive_policy = jsonencode({
+        deadLetterTargetArn = aws_sqs_queue.orders_dlq.arn
+        maxReceiveCount     = 3
+      })
+    }
+
+<img width="928" height="603" alt="image" src="https://github.com/user-attachments/assets/7bc37d49-9019-4cca-89eb-e487cc0eb5e0" />
+
+* AWS recommends setting the SQS visibility timeout to at least 6 times the Lambda function timeout when using an SQS event source mapping.
+
+   
