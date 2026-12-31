@@ -122,7 +122,7 @@ Now we can see How to setup A two Load balancer in route 53 and how we can do ge
 * once both the geolocation record's  were created we have to select the both and click on create records.
 
 
-Now we can see How to setup A two Load balancer in route 53 and how we can do geolocation routing:
+Now we can see How to setup A two Load balancer in route 53 and how we can do Failover routing:
 --------------------------------------------------------------------------------------------------
 
 * By using this we will route the traffic to secondrey load balncer when primary load balncer is fail to serves the request.
